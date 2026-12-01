@@ -86,7 +86,9 @@ class EmailService extends EventEmitter {
     let sentCount = 0;
     let errorCount = 0;
     const total = recipients.length;
-    const windowSeconds = config.rateLimit.windowMs / 1000;
+    // Лимит рассылки берём из RATE_LIMIT_WINDOW (например, 600000 = 10 минут).
+    // config.rateLimit.windowMs относится только к общему API-лимиту и в режиме разработки равен часу.
+    const windowSeconds = config.rateLimitWindow / 1000;
 
     for (let i = 0; i < total; i++) {
       if (this.shouldStop) break;
@@ -99,7 +101,7 @@ class EmailService extends EventEmitter {
         const logs = await db.getLogs({ sender_id: senderId, limit: 1000 });
         const sentLogs = logs
           .filter(l => l.status === 'sent')
-          .sort((a, b) => new Date(a.sent_at) - new Date(b.sent_at));
+          .sort((a, b) => new Date(b.sent_at) - new Date(a.sent_at));
         const oldest = sentLogs[config.rateLimitCount - 1];
         if (oldest) {
           const oldestTime = new Date(oldest.sent_at).getTime();
