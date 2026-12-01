@@ -31,7 +31,7 @@ export const AppProvider = ({ children }) => {
   const [recipients, setRecipients] = useState([]);
   const [recipientEmails, setRecipientEmails] = useState([]);
   const recipientsRequestRef = useRef(0);
-  const [filters, setFilters] = useState({ city: '', specialization: '', organization: '', direction: '', search: '' });
+  const [filters, setFilters] = useState({ city: '', specialization: '', organization: '', direction: '', search: '', availableOnly: false });
   const [filtersOptions, setFiltersOptions] = useState({ cities: [], specializations: [], directions: [] });
   const [recipientOrganizations, setRecipientOrganizations] = useState([]); // переименовано
   const [selectedRecipientIds, setSelectedRecipientIds] = useState([]);

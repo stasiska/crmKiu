@@ -258,6 +258,14 @@ async function getRecipients(filters = {}) {
     values.push(filters.direction);
     idx++;
   }
+  if (filters.availableOnly) {
+    sql += ` AND NOT EXISTS (
+      SELECT 1 FROM send_logs sl
+      WHERE LOWER(TRIM(sl.recipient_email)) = LOWER(TRIM(r.email))
+        AND sl.status = 'sent'
+        AND sl.sent_at > NOW() - INTERVAL '1 day'
+    )`;
+  }
   if (filters.search) {
     sql += ` AND r.email ILIKE $${idx}`;
     values.push(`%${filters.search}%`);

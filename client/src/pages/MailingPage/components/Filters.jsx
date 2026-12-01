@@ -10,7 +10,7 @@ const inputStyle = {
 };
 
 const Filters = () => {
-  const { filters, setFilters, filtersOptions, recipientOrganizations, recipientEmails } = useContext(AppContext);
+  const { filters, setFilters, setSelectedRecipientIds, filtersOptions, recipientOrganizations, recipientEmails } = useContext(AppContext);
 
   const handleFilterChange = (e) => {
     const { name, value } = e.target;
@@ -76,6 +76,18 @@ const Filters = () => {
           ))}
         </datalist>
       </div>
+
+      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#4b5563', fontSize: '13px', cursor: 'pointer' }}>
+        <input
+          type="checkbox"
+          checked={!!filters.availableOnly}
+          onChange={(e) => {
+            setSelectedRecipientIds([]);
+            setFilters(prev => ({ ...prev, availableOnly: e.target.checked }));
+          }}
+        />
+        Только получатели без отправок за последние 24 часа
+      </label>
     </div>
   );
 };

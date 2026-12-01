@@ -39,6 +39,7 @@ async function getRecipients(req, res) {
       specialization: req.query.specialization,
       organization: req.query.organization,
       direction: req.query.direction,
+      availableOnly: req.query.availableOnly === 'true',
       search: req.query.search,
     };
     const linked = await db.autoLinkRecipientsByInn(req.user.id);
