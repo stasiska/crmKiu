@@ -266,6 +266,22 @@ async function getRecipients(filters = {}) {
         AND sl.sent_at > NOW() - INTERVAL '1 day'
     )`;
   }
+  const hasMinDays = filters.lastSentMinDays != null;
+  const hasMaxDays = filters.lastSentMaxDays != null;
+  if (hasMinDays || hasMaxDays) {
+    const conditions = [];
+    if (hasMinDays) {
+      conditions.push(`last_sent.at <= NOW() - INTERVAL '1 day' * $${idx++}`);
+      values.push(filters.lastSentMinDays);
+    }
+    if (hasMaxDays) {
+      conditions.push(`last_sent.at > NOW() - INTERVAL '1 day' * ($${idx++} + 1)`);
+      values.push(filters.lastSentMaxDays);
+    }
+    const predicate = `(last_sent.at IS NULL OR NOT (${conditions.join(' AND ')}))`;
+    sql += ` AND (SELECT ${predicate} FROM (SELECT MAX(sl.sent_at) AS at FROM send_logs sl
+      WHERE LOWER(TRIM(sl.recipient_email)) = LOWER(TRIM(r.email)) AND sl.status = 'sent') last_sent)`;
+  }
   if (filters.search) {
     sql += ` AND r.email ILIKE $${idx}`;
     values.push(`%${filters.search}%`);

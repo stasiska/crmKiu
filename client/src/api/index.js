@@ -30,6 +30,8 @@ export const fetchRecipients = (filters = {}) => {
   if (filters.organization) params.append('organization', filters.organization);
   if (filters.direction) params.append('direction', filters.direction);
   if (filters.availableOnly) params.append('availableOnly', 'true');
+  if (filters.lastSentMinDays != null && filters.lastSentMinDays !== '') params.append('lastSentMinDays', filters.lastSentMinDays);
+  if (filters.lastSentMaxDays != null && filters.lastSentMaxDays !== '') params.append('lastSentMaxDays', filters.lastSentMaxDays);
   if (filters.search) params.append('search', filters.search);
   const url = `/recipients?${params.toString()}`;
   return api.get(url).then(r => r.data);

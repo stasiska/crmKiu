@@ -34,7 +34,24 @@ async function importRecipients(req, res) {
 
 async function getRecipients(req, res) {
   try {
+    const parseDays = (value) => {
+      if (value === undefined || value === '') return null;
+      if (typeof value !== 'string' || !/^\d+$/.test(value) || Number(value) > 36500) {
+        return NaN;
+      }
+      return Number(value);
+    };
+    const minDays = parseDays(req.query.lastSentMinDays);
+    const maxDays = parseDays(req.query.lastSentMaxDays);
+    if (Number.isNaN(minDays) || Number.isNaN(maxDays)) {
+      return res.status(400).json({ error: 'Количество дней должно быть целым числом от 0 до 36500' });
+    }
+    if (minDays !== null && maxDays !== null && minDays > maxDays) {
+      return res.status(400).json({ error: 'Минимальное количество дней больше максимального' });
+    }
     const filters = {
+      lastSentMinDays: minDays,
+      lastSentMaxDays: maxDays,
       city: req.query.city,
       specialization: req.query.specialization,
       organization: req.query.organization,

@@ -31,7 +31,7 @@ export const AppProvider = ({ children }) => {
   const [recipients, setRecipients] = useState([]);
   const [recipientEmails, setRecipientEmails] = useState([]);
   const recipientsRequestRef = useRef(0);
-  const [filters, setFilters] = useState({ city: '', specialization: '', organization: '', direction: '', search: '', availableOnly: false });
+  const [filters, setFilters] = useState({ city: '', specialization: '', organization: '', direction: '', search: '', availableOnly: false, lastSentMinDays: '', lastSentMaxDays: '' });
   const [filtersOptions, setFiltersOptions] = useState({ cities: [], specializations: [], directions: [] });
   const [recipientOrganizations, setRecipientOrganizations] = useState([]); // переименовано
   const [selectedRecipientIds, setSelectedRecipientIds] = useState([]);
@@ -86,6 +86,12 @@ export const AppProvider = ({ children }) => {
   // ===== Загрузка получателей с фильтрами =====
   const loadRecipients = useCallback(async () => {
     const requestId = ++recipientsRequestRef.current;
+    const { lastSentMinDays, lastSentMaxDays } = filters;
+    const invalidDays = [lastSentMinDays, lastSentMaxDays].some(value => value !== '' && (!/^\d+$/.test(value) || Number(value) > 36500));
+    if (invalidDays || (lastSentMinDays !== '' && lastSentMaxDays !== '' && Number(lastSentMinDays) > Number(lastSentMaxDays))) {
+      setRecipients([]);
+      return;
+    }
     try {
       const data = await fetchRecipients(filters);
       if (requestId !== recipientsRequestRef.current) return;
